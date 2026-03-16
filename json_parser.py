@@ -2,29 +2,27 @@ class JSONParser:
     def __init__(s, text): s.text=text;s.pos=0
     def parse(s): s._ws();return s._value()
     def _ws(s):
-        while s.pos<len(s.text) and s.text[s.pos] in" 	
-": s.pos+=1
+        while s.pos<len(s.text) and s.text[s.pos] in " \t\n\r": s.pos+=1
     def _value(s):
         s._ws()
         if s.pos>=len(s.text): return None
         c=s.text[s.pos]
         if c=="{": return s._object()
         if c=="[": return s._array()
-        if c==""": return s._string()
-        if c in"-0123456789": return s._number()
+        if c=='"': return s._string()
+        if c in "-0123456789": return s._number()
         if s.text[s.pos:s.pos+4]=="true": s.pos+=4;return True
         if s.text[s.pos:s.pos+5]=="false": s.pos+=5;return False
         if s.text[s.pos:s.pos+4]=="null": s.pos+=4;return None
-        raise ValueError(f"Unexpected char: {c}")
+        raise ValueError(f"Unexpected: {c}")
     def _string(s):
         s.pos+=1;result=""
         while s.pos<len(s.text):
             c=s.text[s.pos];s.pos+=1
-            if c==""": return result
-            if c=="\":
+            if c=='"': return result
+            if c=='\\':
                 nc=s.text[s.pos];s.pos+=1
-                esc={"n":"
-","t":"	","r":"","\\": "\\",""": """}
+                esc={"n":"\n","t":"\t","r":"\r","\\":"\\",'"':'"'}
                 result+=esc.get(nc,nc)
             else: result+=c
         return result
@@ -35,7 +33,7 @@ class JSONParser:
         if s.pos<len(s.text) and s.text[s.pos]==".": s.pos+=1
         while s.pos<len(s.text) and s.text[s.pos].isdigit(): s.pos+=1
         num=s.text[start:s.pos]
-        return float(num) if"." in num else int(num)
+        return float(num) if "." in num else int(num)
     def _array(s):
         s.pos+=1;result=[];s._ws()
         if s.pos<len(s.text) and s.text[s.pos]=="]": s.pos+=1;return result
